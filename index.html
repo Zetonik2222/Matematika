@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>matika</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Precvičovanie mocnín – 1. ročník SŠ.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="matika">
+<style>
+:root{--ink:#000;--mut:#555;--line:#000;--soft:#f2f2f2;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#fff;color:var(--ink)}
+body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;background:#fff}
+.app{max-width:680px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.screen{display:none}.screen.on{display:block}
+h1{font-size:2.2rem;margin:8px 0 2px;font-weight:800;letter-spacing:-.01em}
+h2{font-size:1.45rem;margin:6px 0 4px}
+h3{font-size:1.1rem;margin:14px 0 6px}
+.dedic{margin:4px 0 14px;padding-bottom:10px;border-bottom:1px solid #000;font-style:italic}
+.sub,.tag{color:var(--mut);margin:0 0 16px}
+.pickt{font-weight:700;margin:18px 0 8px}
+.big{display:block;width:100%;text-align:left;border:2px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 10px}
+.big:active{background:var(--soft)}
+.big .bt{display:block;font-size:1.15rem;font-weight:700}
+.big .bs{display:block;color:var(--mut);font-size:.92rem;margin-top:3px}
+.big .badge{display:none}
+.topics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.topic{border:2px solid var(--line);border-radius:10px;padding:12px;text-align:center;font-weight:800;font-size:1.05rem}
+.topic .te,.topic .tt{display:none}
+.topic.on{background:#000;color:#fff}
+.topic.lock{border-style:dashed;color:var(--mut);font-weight:600;cursor:default}
+.row{display:flex;gap:10px;margin-top:10px}.row>button{flex:1}
+.ghost{border:2px solid var(--line);border-radius:10px;padding:12px}
+.ghost:active{background:var(--soft)}
+.primary{background:#000;color:#fff;border:2px solid #000;border-radius:10px;padding:13px 16px;font-weight:700;font-size:1.05rem}
+.back{border:0;padding:6px 0;margin-bottom:6px;color:var(--mut);text-decoration:underline}
+.upd{width:100%;margin-top:10px}
+footer{color:var(--mut);text-align:center;font-size:.8rem;margin-top:24px}
+footer .ver{display:block}
+.wasted{color:var(--mut);font-size:.92rem;margin:10px 0}
+.wasted b{color:#000}
+/* kvíz */
+.qtop{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;margin-bottom:8px}
+.qinfo{flex:1;display:flex;justify-content:space-between}
+.muted{color:var(--mut);font-weight:500}
+.timer{height:6px;border:1px solid #000;border-radius:3px;overflow:hidden;margin-bottom:14px}
+.timer>i{display:block;height:100%;background:#000}
+.prompt{margin-bottom:14px}
+.ask{color:var(--mut);margin:0 0 6px}
+.paper{border:2px solid var(--line);border-radius:10px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{position:relative;display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:74px}
+.opt .shp{font-size:1rem;width:18px;flex:none}
+.opt[disabled]{cursor:default}
+.opt.dim{opacity:.35}
+.opt.right{background:#000;color:#fff}
+.opt.wrong{border-style:dashed;text-decoration:line-through}
+.opt .mark{position:absolute;right:8px;top:6px;font-weight:900}
+.typed .hint{color:var(--mut);font-size:.88rem}
+/* spätná väzba */
+.fb{margin-top:14px;border:2px solid var(--line);border-radius:10px;padding:14px 16px}
+.fb .head{font-size:1.2rem;font-weight:800;margin-bottom:6px}
+.fb .pts{float:right;font-weight:700}
+.fb .ans{margin:8px 0}
+.explain{border-left:3px solid #000;padding:6px 12px;margin:10px 0;line-height:1.45}
+.explain .t{font-weight:700;margin-bottom:4px}
+.explain ul{margin:4px 0 0;padding-left:18px}
+details.more summary{color:var(--mut);cursor:pointer;text-decoration:underline}
+.fb .primary{width:100%;margin-top:10px}
+/* výsledok */
+.result{text-align:center;padding:10px 0}
+.result .score{font-size:3rem;font-weight:900;line-height:1.1}
+.result .stat{color:var(--mut);margin:4px 0}
+.gradebox{display:inline-block;border:2px solid #000;border-radius:10px;padding:8px 26px;margin:10px 0}
+.gradebox small{display:block;color:var(--mut)}
+.gradebox b{font-size:2.6rem;line-height:1.1}
+.mist{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+.mist .yours{margin-top:6px}
+.mist .good{font-weight:700;margin-top:2px}
+/* história */
+.best{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 16px}
+.best div{border:1px solid var(--line);border-radius:10px;padding:10px}
+.best small{display:block;color:var(--mut)}
+.best b{font-size:1.1rem}
+.hrow{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #ccc;padding:10px 2px}
+.hrow small{color:var(--mut);display:block}
+.hrow .p{text-align:right;font-weight:800;white-space:nowrap}
+.empty{color:var(--mut);text-align:center;padding:30px 0}
+.danger{border:2px solid #000;border-radius:10px;padding:10px 14px;margin-top:16px;width:100%}
+/* panel */
+#panel:empty{display:none}
+.panel{border:2px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:12px}
+.panel h3{margin:0 0 6px}
+.panel p{color:var(--mut);margin:6px 0}
+.panel .acts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.panel .msg{margin-top:10px;font-weight:700}
+.panel .x{float:right;border:0;font-size:1.2rem}
+/* ťahák */
+.cheat section{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
+.cheat h3{margin:0 0 6px}
+.cheat .note{border:1px dashed #000;padding:8px 10px;border-radius:8px}
+.cheat table{border-collapse:collapse;width:100%}
+.cheat td{padding:7px 6px;border-bottom:1px solid #ddd;font-size:1.12rem}
+.cheat table td:first-child{font-weight:800;width:28px}
+.cheat small{font-family:system-ui,sans-serif;color:var(--mut);font-size:.78rem}
+.cheat li{margin:6px 0;line-height:1.9}
+
+.math{font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif}
+.math i{font-style:italic}
+sup{font-size:.64em;vertical-align:.8em;line-height:0;font-weight:700;margin-left:.04em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.92em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .2em .08em}
+.fr>span:last-child{padding:.08em .2em 0}
+.sfr{display:inline-flex;flex-direction:column;vertical-align:.55em;text-align:center;line-height:1;font-size:.95em;margin-left:.05em}
+.sfr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .1em .05em}
+.sfr>span:last-child{padding:.05em .1em 0}
+.fr .fr{font-size:.95em}
+.mq{font-size:1.75rem;font-weight:600;text-align:center;padding:16px 10px;line-height:1.9;overflow-x:auto;white-space:nowrap}
+.mq.sm{font-size:1.25rem;padding:10px}
+.mq .eq{color:#000;font-weight:800}
+.opt .math{font-size:1.4rem;font-weight:600;line-height:1.7;white-space:nowrap}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{justify-content:flex-start;min-height:74px}
+.explain li.math, .explain .math{font-size:1.06rem;line-height:1.95}
+.rn{color:#000;font-family:system-ui,sans-serif;font-size:.85em}
+.fb .ans .math{font-size:1.25rem}
+.mist .yours .math,.mist .good .math{font-size:1.15rem}
+/* klávesnica */
+.disp{display:flex;align-items:center;justify-content:center;min-height:62px;background:#fff;color:#000;border-radius:14px;border:2px solid #000;font-size:1.7rem;font-weight:800;font-family:"Iowan Old Style",Georgia,serif;letter-spacing:.04em;margin-bottom:10px}
+.caret{display:inline-block;width:3px;height:1.2em;background:#000;margin-left:3px}
+@keyframes blk{50%{opacity:0}}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pad button{background:#fff;border:2px solid #000;border-radius:12px;padding:13px 0;font-size:1.35rem;font-weight:800;color:#000}
+.pad button:active{transform:scale(.95);background:#eee}
+.pad .okk{grid-column:span 2;background:#000;border:0;color:#fff;font-size:1.1rem}
+.pad button[disabled]{opacity:.45}
+
+
+.bp{display:inline-block;font-size:1.75em;line-height:1;vertical-align:-.18em;font-weight:300;transform:scaleX(.8)}
+.fr .bp{font-size:1.3em}
+</style>
+<script>window.MATIKA_VERSION='26. 11. 2026 10:05'</script>
+</head>
+<body>
+<div class="app">
+
+<section id="home" class="screen on">
+  <p class="dedic">Pre moju fatherless neter chuderu Ejmi</p>
+  <h1>Matematika</h1>
+  <p class="tag">Precvičovanie – 1. ročník</p>
+  <p class="pickt">Učivo</p>
+  <div class="topics" id="topics"></div>
+  <div id="tests"></div>
+  <p class="wasted" id="wasted"></p>
+  <div class="row">
+    <button class="ghost" id="btnHist">História</button>
+    <button class="ghost" id="btnCheat">Ťahák</button>
+  </div>
+  <div class="row tools">
+    <button class="ghost" id="btnBackup">Záloha</button>
+    <button class="ghost" id="btnInstall">Nainštalovať</button>
+  </div>
+  <div id="panel"></div>
+  <button class="ghost upd" id="btnUpdate">Aktualizovať apku</button>
+  <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+  <footer><span class="ver" id="ver"></span></footer>
+</section>
+
+<section id="diff" class="screen">
+  <button class="back" data-go="home">← späť</button>
+  <h2 id="diffTitle"></h2>
+  <p class="sub">Vyber obťažnosť. Test má 10 príkladov.</p>
+  <div id="diffList"></div>
+</section>
+
+<section id="quiz" class="screen">
+  <div class="qtop">
+    <div class="qinfo"><span id="qNum"></span><span><span class="streak" id="qStreak"></span> <span id="qScore"></span></span></div>
+  </div>
+  <div class="twrap" id="twrap"><div class="timer" id="timer"><i id="timerBar"></i></div></div>
+  <div class="prompt" id="prompt"></div>
+  <div id="answers"></div>
+  <div id="feedback"></div>
+</section>
+
+<section id="results" class="screen">
+  <div class="result" id="resultBox"></div>
+  <div class="row"><button class="primary" id="btnAgain">Ešte raz</button><button class="ghost" data-go="home">Domov</button></div>
+  <div id="mistakes"></div>
+</section>
+
+<section id="history" class="screen">
+  <button class="back" data-go="home">← späť</button>
+  <h2>História</h2>
+  <p class="sub">Výsledky dokončených testov. Ukladajú sa len v tomto zariadení.</p>
+  <div id="histBox"></div>
+</section>
+
+<section id="cheat" class="screen cheat">
+  <button class="back" data-go="home">← späť</button>
+  <h2>Ťahák</h2>
+  <section class="math"><h3>Pravidlá 1–8</h3>
+   <table>
+    <tr><td><b>1</b></td><td><i>a</i><sup>0</sup> = 1</td></tr>
+    <tr><td><b>2</b></td><td><i>a</i><sup>−n</sup> = <span class="fr"><span>1</span><span><i>a</i><sup>n</sup></span></span></td></tr>
+    <tr><td><b>3</b></td><td><span class="bp">(</span><span class="fr"><span><i>a</i></span><span><i>b</i></span></span><span class="bp">)</span><sup>−n</sup> = <span class="bp">(</span><span class="fr"><span><i>b</i></span><span><i>a</i></span></span><span class="bp">)</span><sup>n</sup></td></tr>
+    <tr><td><b>4</b></td><td>(<i>a</i> · <i>b</i>)<sup>n</sup> = <i>a</i><sup>n</sup> · <i>b</i><sup>n</sup></td></tr>
+    <tr><td><b>5</b></td><td><span class="bp">(</span><span class="fr"><span><i>a</i></span><span><i>b</i></span></span><span class="bp">)</span><sup>n</sup> = <span class="fr"><span><i>a</i><sup>n</sup></span><span><i>b</i><sup>n</sup></span></span></td></tr>
+    <tr><td><b>6</b></td><td><i>x</i><sup>m</sup> · <i>x</i><sup>n</sup> = <i>x</i><sup>m+n</sup> &nbsp;<small>násobím → sčítam</small></td></tr>
+    <tr><td><b>7</b></td><td><span class="fr"><span><i>x</i><sup>m</sup></span><span><i>x</i><sup>n</sup></span></span> = <i>x</i><sup>m−n</sup> &nbsp;<small>delím → odčítam (horný − dolný)</small></td></tr>
+    <tr><td><b>8</b></td><td>(<i>a</i><sup>m</sup>)<sup>n</sup> = <i>a</i><sup>m·n</sup> &nbsp;<small>mocnina mocniny → násobím</small></td></tr>
+   </table></section>
+  <section class="math"><h3>Mínusy</h3><ul>
+   <li>(−2)<sup>4</sup> = 16 &nbsp; párny exponent → kladné</li>
+   <li>(−2)<sup>3</sup> = −8 &nbsp; nepárny exponent → záporné</li>
+   <li><b>−2<sup>4</sup> = −16</b> &nbsp; mínus PRED mocninou sa neumocňuje!</li>
+   <li>−(−4)<sup>3</sup> = −(−64) = +64</li>
+   <li>2<sup>−3</sup> = <span class="fr"><span>1</span><span>8</span></span> &nbsp; záporný exponent ≠ záporné číslo</li></ul></section>
+  <section class="math"><h3>Poradie pri počítaní</h3><ol>
+   <li>zátvorky (vnútri najprv mocniny)</li><li>mocniny</li><li>násobenie a delenie</li><li>sčítanie a odčítanie</li></ol>
+   <p>−(−8 + 5<sup>2</sup>)<sup>2</sup> = −(−8 + 25)<sup>2</sup> = −17<sup>2</sup> = −289</p></section>
+  <section class="math"><h3>Zlomky v exponente</h3><ul>
+   <li>sčítanie/odčítanie cez spoločného menovateľa:<br>−<span class="fr"><span>4</span><span>5</span></span> − <span class="fr"><span>2</span><span>7</span></span> = <span class="fr"><span>−28 − 10</span><span>35</span></span> = −<span class="fr"><span>38</span><span>35</span></span></li>
+   <li>mínus mínus je plus: −<span class="fr"><span>4</span><span>9</span></span> − (−5) = −<span class="fr"><span>4</span><span>9</span></span> + 5</li>
+   <li>násobenie: <span class="fr"><span>41</span><span>9</span></span> · 3 = <span class="fr"><span>41</span><span>3</span></span> (vykráť!)</li></ul></section>
+  <section class="math"><h3>Na konci</h3>
+   <p class="note">Výsledok píš s kladnými exponentmi: <i>x</i><sup>−6</sup> pošli do menovateľa → <span class="fr"><span>25</span><span>4<i>x</i><sup>6</sup></span></span>. Číslo pred <i>x</i> exponent nedostáva!</p></section>
+</section>
+
+</div>
+<div id="ocino" hidden><div id="ocBub"></div></div>
+<script>
+/* ===== matika – jadro: generovanie príkladov z mocnín ===== */
+(function (root) {
+'use strict';
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const MI = '−';
+const B = BigInt;
+
+/* ---------- zlomky (BigInt) ---------- */
+function gcd(a, b) { if (a < 0n) a = -a; if (b < 0n) b = -b; while (b) { const t = a % b; a = b; b = t; } return a; }
+function Q(n, d) { n = B(n); d = d === undefined ? 1n : B(d); if (d === 0n) throw new Error('delenie nulou'); if (d < 0n) { n = -n; d = -d; } const g = gcd(n, d) || 1n; return { n: n / g, d: d / g }; }
+const qeq = (a, b) => a.n === b.n && a.d === b.d;
+const qneg = a => ({ n: -a.n, d: a.d });
+const qmul = (a, b) => Q(a.n * b.n, a.d * b.d);
+const qdiv = (a, b) => Q(a.n * b.d, a.d * b.n);
+const qadd = (a, b) => Q(a.n * b.d + b.n * a.d, a.d * b.d);
+const qsub = (a, b) => qadd(a, qneg(b));
+const qinv = a => Q(a.d, a.n);
+const qabs = a => ({ n: a.n < 0n ? -a.n : a.n, d: a.d });
+function qpow(a, e) { if (e < 0) return qpow(qinv(a), -e); let r = Q(1); for (let i = 0; i < e; i++) r = qmul(r, a); return r; }
+const qkey = a => a.n + '/' + a.d;
+const P = (a, n) => qpow(Q(a), n);
+const isInt = a => a.d === 1n;
+
+/* ---------- zápis ---------- */
+const absS = n => (n < 0n ? -n : n).toString();
+const grp = s => s.length > 4 ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : s;
+const fr = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+function qh(a) { a = typeof a === 'number' ? Q(a) : a; const s = a.n < 0n ? MI : ''; return a.d === 1n ? s + grp(absS(a.n)) : s + fr(grp(absS(a.n)), grp(a.d.toString())); }
+const par = a => { a = typeof a === 'number' ? Q(a) : a; return a.n < 0n || a.d !== 1n ? '(' + qh(a) + ')' : qh(a); };
+// exponent (do <sup>)
+function eH(e) {
+  if (typeof e === 'string') return e;
+  if (typeof e === 'number') e = Q(e);
+  const s = e.n < 0n ? MI : '';
+  return e.d === 1n ? s + absS(e.n) : s + `<span class="sfr"><span>${absS(e.n)}</span><span>${e.d}</span></span>`;
+}
+const LP = '<span class="bp">(</span>', RP = '<span class="bp">)</span>';
+const sup = e => `<sup>${eH(e)}</sup>`;
+const isL = k => /^[a-z]$/.test(k);
+const V = k => `<i>${k}</i>`;
+// činiteľ: základ + exponent (nezjednodušený, presne ako je zadaný)
+function fac(base, e) {
+  let bh;
+  if (isL(base)) bh = V(base);
+  else if (typeof base === 'string') bh = base;
+  else { const q = typeof base === 'number' ? Q(base) : base; bh = q.d !== 1n ? LP + qh(q) + RP : q.n < 0n ? '(' + qh(q) + ')' : qh(q); }
+  if (e === undefined || e === null) return bh;
+  if (typeof e === 'number') e = Q(e);
+  if (typeof e === 'object' && e.n === 1n && e.d === 1n) return bh;
+  return bh + sup(e);
+}
+const pw = (b, e) => fac(b, e);
+const times = (b, n) => Array(n).fill(b).join(' · ');
+const cin = n => n === 1 ? 'činiteľ' : n <= 4 ? 'činitele' : 'činiteľov';
+
+/* ---------- výrazy: koeficient · súčin mocnín ---------- */
+function T(c, f) { return { c: c || Q(1), f: f || {} }; }
+function tf(c, list) { const f = {}; for (const [k, e] of list) f[k] = typeof e === 'number' ? Q(e) : e; return T(typeof c === 'number' ? Q(c) : c, f); }
+function tmul(a, b) { const f = { ...a.f }; for (const k in b.f) f[k] = f[k] ? qadd(f[k], b.f[k]) : b.f[k]; return T(qmul(a.c, b.c), f); }
+function tinv(a) { const f = {}; for (const k in a.f) f[k] = qneg(a.f[k]); return T(qinv(a.c), f); }
+const tdiv = (a, b) => tmul(a, tinv(b));
+function tpow(a, e) { e = typeof e === 'number' ? Q(e) : e; const f = {}; for (const k in a.f) f[k] = qmul(a.f[k], e); return T(isInt(e) ? qpow(a.c, Number(e.n)) : a.c, f); }
+function tkey(t) { return qkey(t.c) + '|' + Object.keys(t.f).filter(k => t.f[k].n !== 0n).sort().map(k => k + ':' + qkey(t.f[k])).join(','); }
+// kanonický tvar: záporné exponenty idú do menovateľa
+function th(t) {
+  if (t.c.n === 0n) return '0';
+  const ks = Object.keys(t.f).filter(k => t.f[k].n !== 0n).sort((a, b) => (isL(a) - isL(b)) || (a < b ? -1 : 1));
+  const up = [], dn = [];
+  const cn = t.c.n < 0n ? -t.c.n : t.c.n, cd = t.c.d;
+  if (cn !== 1n) up.push({ h: grp(cn.toString()), k: 'c' });
+  if (cd !== 1n) dn.push({ h: grp(cd.toString()), k: 'c' });
+  for (const k of ks) { const e = t.f[k]; (e.n > 0n ? up : dn).push({ h: fac(k, qabs(e)), k: isL(k) ? 'l' : 'n' }); }
+  const join = arr => arr.map((x, i) => (i && (x.k === 'n' || arr[i - 1].k === 'n') ? ' · ' : '') + x.h).join('');
+  const sign = t.c.n < 0n ? MI : '';
+  const num = up.length ? join(up) : '1';
+  return dn.length ? sign + fr(num, join(dn)) : sign + num;
+}
+
+/* ---------- skladanie otázok ---------- */
+const SH = { easy: 0.45, medium: 0.35, hard: 0.3 };
+function finishOpts(c, ds) {
+  const pr = ds.map((d, i) => ({ d, r: i + Math.random() * 2.4 })).sort((a, b) => a.r - b.r).slice(0, 3).map(x => x.d);
+  return shuffle([c, ...pr]);
+}
+// číselná odpoveď
+function numQ(o) {
+  const seen = new Set([qkey(o.val)]), ds = [];
+  for (const [v, why] of o.dist) { if (!v) continue; const k = qkey(v); if (seen.has(k)) continue; seen.add(k); ds.push({ v, why }); }
+  const q = { custom: true, diff: o.diff, ask: o.ask || 'Vypočítaj:', text: o.text, answer: qh(o.val), expl: o.expl, dist: ds };
+  if (o.typed !== false && Math.random() < (o.share ?? SH[o.diff])) {
+    q.typed = { mode: 'num', val: o.val };
+    q.ask = o.askT || 'Vypočítaj a napíš výsledok:';
+    return q;
+  }
+  if (ds.length < 3) return null;
+  q.opts = finishOpts({ text: qh(o.val), ok: true }, ds.map(d => ({ text: qh(d.v), why: d.why })));
+  return q;
+}
+// odpoveď ako výraz
+function termQ(o) {
+  const ak = tkey(o.ans), seen = new Set([ak]), ds = [];
+  for (const [t, why] of o.dist) { if (!t) continue; const k = tkey(t); if (seen.has(k)) continue; seen.add(k); ds.push({ text: th(t), why }); }
+  const q = { custom: true, diff: o.diff, ask: o.ask || 'Zjednoduš:', text: o.text, answer: th(o.ans), expl: o.expl, rules: o.rules };
+  if (o.ti && Math.random() < (o.share ?? SH[o.diff])) {
+    q.typed = { mode: 'exp', val: o.ti.val };
+    q.ask = o.ti.ask || 'Doplň exponent:';
+    q.text = o.ti.text;
+    q.answer = o.ti.answer || eH(o.ti.val);
+    q.dist = o.ti.dist.filter(d => d[0]).map(([v, why]) => ({ v, why })).filter(d => !qeq(d.v, o.ti.val));
+    return q;
+  }
+  if (ds.length < 3) return null;
+  q.opts = finishOpts({ text: th(o.ans), ok: true }, ds);
+  return q;
+}
+
+/* ---------- vysvetľovanie počítania so zlomkami ---------- */
+function stepAS(a, b, op) { // a ± b s medzikrokom pre zlomky
+  const O = op === '+' ? '+' : MI;
+  const r = op === '+' ? qadd(a, b) : qsub(a, b);
+  const head = `${qh(a)} ${O} ${par(b)}`;
+  if (a.d === 1n && b.d === 1n) return `${head} = ${qh(r)}`;
+  const L = a.d * b.d / gcd(a.d, b.d), an = a.n * (L / a.d), bn = b.n * (L / b.d);
+  const raw = op === '+' ? an + bn : an - bn;
+  const mid = fr(`${an < 0n ? MI : ''}${absS(an)} ${O} ${bn < 0n ? '(' + MI + absS(bn) + ')' : absS(bn)}`, L.toString());
+  const unred = fr((raw < 0n ? MI : '') + absS(raw), L.toString());
+  const red = qeq(Q(raw, L), r) && (gcd(raw, L) !== 1n);
+  return `${head} = ${mid} = ${raw < 0n ? MI + fr(absS(raw), L.toString()) : unred}${red ? ' = ' + qh(r) : ''}`;
+}
+const stepM = (a, b) => `${par(a)} · ${par(b)} = ${qh(qmul(a, b))}`;
+const R = n => `<b class="rn">(${n})</b>`;
+
+/* =================================================================
+   TEST 1 – S ČÍSLAMI
+   ================================================================= */
+function A_basic(diff) {
+  const a = rnd(2, 10), n = rnd(2, a <= 2 ? 7 : a <= 3 ? 5 : a <= 5 ? 4 : 3);
+  const v = P(a, n);
+  return numQ({ diff, text: pw(a, n), val: v,
+    dist: [[Q(a * n), `Mocnina nie je násobenie exponentom: ${pw(a, n)} = ${times(a, n)}, nie ${a} · ${n}.`],
+      [P(a, n - 1), `Základ ${a} má byť ${n}-krát činiteľom – tu chýba jedno násobenie.`],
+      [P(a, n + 1), `Jedno násobenie navyše. ${pw(a, n)} má presne ${n} ${cin(n)}.`],
+      [n !== a ? P(n, a) : null, `Prehodila si základ a exponent: ${pw(a, n)} ≠ ${pw(n, a)}.`],
+      [Q(a + n), 'Mocnina nie je sčítanie.']],
+    expl: [`${pw(a, n)} = ${times(a, n)} = ${qh(v)}`, 'Exponent hovorí, koľkokrát sa základ násobí sám so sebou.'] });
+}
+function A_zero(diff) {
+  const r = Math.random();
+  if (r < 0.5) {
+    const a = pick([rnd(2, 12), -rnd(2, 9), rnd(13, 2026)]);
+    if (diff !== 'easy' && a > 0 && Math.random() < 0.5) {
+      return numQ({ diff, text: MI + pw(a, 0), val: Q(-1),
+        dist: [[Q(1), `Mínus stojí pred mocninou, nepatrí do základu: ${MI}${pw(a, 0)} = ${MI}(${pw(a, 0)}) = ${MI}1.`], [Q(0), `${pw('a', 0)} = 1, nie 0.`], [Q(-a), `${pw(a, 0)} = 1, nie ${a}.`], [Q(a), 'Nultá mocnina je 1 – a mínus pred ňou ostáva.']],
+        expl: [`${R(1)} ${pw('a', 0)} = 1, takže ${pw(a, 0)} = 1`, `Mínus pred mocninou sa neumocňuje: ${MI}${pw(a, 0)} = ${MI}1`] });
+    }
+    return numQ({ diff, text: pw(a, 0), val: Q(1),
+      dist: [[Q(0), 'Nultá mocnina nenulového čísla je vždy 1, nie 0.'], [Q(a), `${pw(a, 1)} = ${qh(Q(a))}, ale ${pw(a, 0)} = 1.`], [Q(-1), 'Nultá mocnina je vždy +1 – aj pri zápornom základe.'], [Q(a > 0 ? -a : 10), 'Nultá mocnina je vždy 1.']],
+      expl: [`${R(1)} ${pw('a', 0)} = 1 pre každé a ≠ 0`, `Prečo? Napr. ${pw(2, 3)} : ${pw(2, 3)} = ${pw(2, 0)}, ale zároveň 8 : 8 = 1.`] });
+  }
+  if (r < 0.75) {
+    const a = rnd(2, 15);
+    return numQ({ diff, text: pw(a, 1), val: Q(a),
+      dist: [[Q(1), `${pw('a', 0)} = 1, ale ${pw('a', 1)} = a.`], [Q(0), 'Exponent 1 = základ je tam raz. Nula to nie je.'], [P(a, 2), 'Exponent 1 znamená, že sa nič nenásobí.']],
+      expl: [`${pw('a', 1)} = a, takže ${pw(a, 1)} = ${a}`] });
+  }
+  const n = rnd(5, 100);
+  return numQ({ diff, text: pw(1, n), val: Q(1),
+    dist: [[Q(n), `1 · 1 · … · 1 je stále 1, nech je tých jednotiek koľkokoľvek.`], [Q(0), '1 krát 1 je 1, nie 0.'], [Q(n + 1), '1 · 1 · … · 1 = 1.'], [Q(-1), 'Kladná jednotka umocnená je stále 1.']],
+    expl: [`${pw(1, n)} = 1 · 1 · … · 1 = 1`] });
+}
+function A_negbase(diff) {
+  const a = rnd(2, 6), n = rnd(2, a <= 3 ? 5 : 3), b = Q(-a), v = qpow(b, n), even = n % 2 === 0;
+  return numQ({ diff, text: pw(b, n), val: v,
+    dist: [[qneg(v), even ? `Párny exponent (${n}) → mínusy sa navzájom zrušia, výsledok je kladný.` : `Nepárny exponent (${n}) → jeden mínus zostane, výsledok je záporný.`],
+      [Q(-a * n), `Mocnina nie je násobenie exponentom: ${pw(b, n)} = ${times('(' + MI + a + ')', n)}.`],
+      [qpow(b, n - 1), `Základ (${MI}${a}) má byť ${n}-krát činiteľom.`],
+      [Q(a * n), 'Mocnina nie je násobenie exponentom.']],
+    expl: [`${pw(b, n)} = ${times('(' + MI + a + ')', n)} = ${qh(v)}`, 'Záporný základ: párny exponent → kladný výsledok, nepárny → záporný.'] });
+}
+function A_minusvs(diff) {
+  const a = rnd(2, 9), n = a <= 4 ? pick([2, 2, 4]) : 2;
+  if (Math.random() < 0.55) {
+    const v = qneg(P(a, n));
+    return numQ({ diff, ask: 'Pozor na mínus! Vypočítaj:', text: MI + pw(a, n), val: v,
+      dist: [[P(a, n), `Mínus pred mocninou nepatrí do základu: ${MI}${pw(a, n)} = ${MI}(${times(a, n)}). Kladné by bolo len ${pw(Q(-a), n)}.`],
+        [Q(-a * n), 'Mocnina nie je násobenie exponentom.'], [Q(a * n), 'Mocnina nie je násobenie exponentom a mínus ostáva.'], [qneg(P(a, n + 1)), `${pw(a, n)} má ${n} ${cin(n)}.`]],
+      expl: [`${MI}${pw(a, n)} = ${MI}(${times(a, n)}) = ${qh(v)}`, `Umocňuje sa iba ${a}. Mínus sa pridá až na konci.`] });
+  }
+  const v = P(-a, n);
+  return numQ({ diff, ask: 'Pozor na mínus! Vypočítaj:', text: pw(Q(-a), n), val: v,
+    dist: [[qneg(v), `Tu je mínus v zátvorke, takže patrí do základu: ${pw(Q(-a), n)} = ${times('(' + MI + a + ')', n)} → párny počet mínusov → kladné.`],
+      [Q(-a * n), 'Mocnina nie je násobenie exponentom.'], [Q(a * n), 'Mocnina nie je násobenie exponentom.']],
+    expl: [`${pw(Q(-a), n)} = ${times('(' + MI + a + ')', n)} = ${qh(v)}`] });
+}
+function A_negexp(diff) {
+  const a = rnd(2, 10), n = a <= 3 ? rnd(1, 4) : a <= 5 ? rnd(1, 3) : rnd(1, 2), v = P(a, -n);
+  return numQ({ diff, text: pw(a, -n), val: v,
+    dist: [[qneg(P(a, n)), `Záporný exponent NErobí záporné číslo! ${R(2)} ${pw('a', MI + 'n')} = ${fr(1, pw('a', 'n'))}.`],
+      [Q(-a * n), `Záporný exponent nie je násobenie mínusom. ${R(2)} ${pw(a, -n)} = ${fr(1, pw(a, n))}.`],
+      [n > 1 ? P(a, n) : Q(-a), `Zabudla si prevrátiť: ${R(2)} záporný exponent = jedna lomeno mocnina.`],
+      [n > 1 ? Q(1, a * n) : null, `V menovateli má byť mocnina ${pw(a, n)}, nie ${a} · ${n}.`],
+      [qneg(v), 'Výsledok je kladný – záporný exponent znamienko nemení.']],
+    expl: [`${R(2)} ${pw(a, -n)} = ${fr(1, pw(a, n))} = ${qh(v)}`, 'Záporný exponent = prevrátená hodnota, NIE záporné číslo.'] });
+}
+function copr(maxP, maxQ) { for (;;) { const p = rnd(1, maxP), q = rnd(2, maxQ); if (p !== q && gcd(B(p), B(q)) === 1n) return [p, q]; } }
+function A_frac(diff) {
+  const [p, q] = copr(4, 5), n = q <= 3 ? rnd(2, 4) : rnd(2, 3), b = Q(p, q), v = qpow(b, n);
+  return numQ({ diff, text: pw(b, n), val: v,
+    dist: [[Q(p ** n, q), `${R(5)} Umocniť treba čitateľa AJ menovateľa: ${fr(pw(p, n), pw(q, n))}.`], [Q(p, q ** n), `${R(5)} Umocniť treba aj čitateľa.`], [qinv(v), 'Pri kladnom exponente sa zlomok neprevracia.'], [Q(p * n, q * n + 1), `${R(5)} ${fr('a', 'b')}${sup('n')} = ${fr(pw('a', 'n'), pw('b', 'n'))}.`]],
+    expl: [`${R(5)} ${pw(b, n)} = ${fr(pw(p, n), pw(q, n))} = ${qh(v)}`] });
+}
+function A_fracneg(diff) {
+  const [p, q] = copr(4, 5), n = rnd(1, 3), neg = diff === 'hard' && Math.random() < 0.4;
+  const b = neg ? Q(-p, q) : Q(p, q), v = qpow(b, -n), flip = qinv(b);
+  return numQ({ diff, text: pw(b, -n), val: v,
+    dist: [[qpow(b, n), `${R(3)} Záporný exponent → zlomok najprv prevráť: ${fr('a', 'b')}${sup(MI + 'n')} = ${LP}${fr('b', 'a')}${RP}${sup('n')}.`],
+      [qneg(v), neg ? (n % 2 ? 'Nepárny exponent – mínus zostáva.' : 'Párny exponent – mínus zmizne.') : 'Záporný exponent znamienko nemení.'],
+      [qneg(qpow(b, n)), `${R(3)} Prevráť zlomok a exponent bude kladný – nič nemení znamienko.`],
+      [n > 1 ? Q(q * n, p) : Q(q * 2, p), `Prevrátený zlomok treba umocniť, nie násobiť exponentom.`]],
+    expl: [`${R(3)} ${pw(b, -n)} = ${pw(flip, n)}`, `${R(5)} ${pw(flip, n)} = ${qh(v)}`] });
+}
+function A_negneg(diff) {
+  const a = rnd(2, 5), n = rnd(1, a <= 3 ? 3 : 2), b = Q(-a), v = qpow(b, -n), m = qpow(b, n);
+  return numQ({ diff, text: pw(b, -n), val: v,
+    dist: [[qneg(v), n % 2 ? 'Nepárny exponent → výsledok zostane záporný.' : 'Párny exponent → mínusy sa zrušia, výsledok je kladný.'],
+      [m, `${R(2)} Záporný exponent znamená prevrátenú hodnotu: ${fr(1, pw(b, n))}.`],
+      [qneg(m), `${R(2)} Záporný exponent → 1 lomeno mocnina.`], [Q(1, a * n), `Mocnina nie je násobenie: ${pw(b, n)} = ${qh(m)}.`]],
+    expl: [`${R(2)} ${pw(b, -n)} = ${fr(1, pw(b, n))} = ${fr(1, qh(m))} = ${qh(v)}`] });
+}
+function A_rulesNum(diff) {
+  const a = pick([2, 2, 3, 3, 5, 10]); const lim = a === 2 ? 6 : a === 3 ? 4 : 3;
+  const m = rnd(-5, 7) || 3, n = rnd(-5, 6) || -2;
+  const mul = Math.random() < 0.5, e = mul ? m + n : m - n;
+  if (e < -3 || e > lim) return null;
+  const v = P(a, e), text = mul ? `${pw(a, m)} · ${pw(a, n)}` : fr(pw(a, m), pw(a, n));
+  const R6 = mul ? R(6) : R(7);
+  return numQ({ diff, text, val: v,
+    dist: [[Math.abs(m * n) <= 8 ? P(a, m * n) : null, mul ? `${R(6)} Pri násobení exponenty sčítavame, nenásobíme.` : 'Exponenty sa nenásobia.'],
+      [mul ? P(a, m - n) : (Math.abs(m + n) <= 8 ? P(a, m + n) : null), mul ? `${R(6)} Pri násobení sa exponenty sčítavajú – odčítava sa pri delení.` : `${R(7)} Pri delení exponenty odčítavame: ${m} ${MI} ${par(n)}.`],
+      [e ? P(a, -e) : null, `Pozor na znamienka: ${mul ? `${m} + ${par(n)}` : `${m} ${MI} ${par(n)}`} = ${e}.`], [qneg(v), 'Kladný základ → výsledok je kladný.'], [P(a, e + 1), 'Prepočítaj exponent ešte raz.']],
+    expl: [`${R6} ${text} = ${pw(a, mul ? `${m} + ${par(n)}` : `${m} ${MI} ${par(n)}`)} = ${pw(a, e)}`, e < 0 ? `${R(2)} ${pw(a, e)} = ${fr(1, pw(a, -e))} = ${qh(v)}` : `${pw(a, e)} = ${qh(v)}`] });
+}
+// príklad ako na tabuli: −(−8 + 5²)² − (−4)³ − 8²
+function A_board(diff) {
+  if (Math.random() < 0.55) {
+    const b = rnd(2, 5), a = rnd(2, 12), inner = -a + b * b; if (!inner || Math.abs(inner) > 15) return null;
+    const c = rnd(2, 4), d = rnd(2, 9);
+    const t1 = -(inner * inner), t2 = c ** 3, t3 = -(d * d), v = Q(t1 + t2 + t3);
+    const text = `${MI}(${MI}${a} + ${pw(b, 2)})${sup(2)} ${MI} ${pw(Q(-c), 3)} ${MI} ${pw(d, 2)}`;
+    return numQ({ diff, ask: 'Vypočítaj (ako na tabuli):', askT: 'Vypočítaj a napíš výsledok:', text, val: v,
+      dist: [[Q(-t1 + t2 + t3), 'Mínus pred zátvorkou ostáva: najprv umocni zátvorku, potom daj pred výsledok mínus.'],
+        [Q(t1 - t2 + t3), `${pw(Q(-c), 3)} = ${MI}${c ** 3} (nepárny exponent) a mínus pred ním z toho robí plus: ${MI}(${MI}${c ** 3}) = +${c ** 3}.`],
+        [Q(t1 + t2 - t3), `${MI}${pw(d, 2)} = ${MI}${d * d}. Mínus pred mocninou sa neumocňuje.`],
+        [Q(-((a + b * b) ** 2) + t2 + t3), `V zátvorke je ${MI}${a} + ${b * b} = ${inner}, nie ${a} + ${b * b}.`],
+        [Q(-((-a + 2 * b) ** 2) + t2 + t3), `${pw(b, 2)} = ${b * b}, nie ${2 * b}.`]],
+      expl: [`= ${MI}(${MI}${a} + ${b * b})${sup(2)} ${MI} (${MI}${c ** 3}) ${MI} ${d * d}`,
+        `= ${MI}${par(inner)}${sup(2)} + ${c ** 3} ${MI} ${d * d}`,
+        `= ${MI}${inner * inner} + ${c ** 3} ${MI} ${d * d} = <b>${qh(v)}</b>`,
+        'Poradie: zátvorky → mocniny → násobenie → sčítanie. Mínus PRED mocninou sa neumocňuje.'] });
+  }
+  const p = rnd(2, 9), q = rnd(2, 6), s = rnd(2, 3), r = rnd(1, 9), t = r - s * s; if (!t || Math.abs(t) > 4) return null;
+  const v = Q(-(p * p) - q * q + t ** 3);
+  const text = `${MI}${pw(p, 2)} ${MI} ${pw(Q(-q), 2)} + (${r} ${MI} ${pw(s, 2)})${sup(3)}`;
+  return numQ({ diff, ask: 'Vypočítaj (ako na tabuli):', askT: 'Vypočítaj a napíš výsledok:', text, val: v,
+    dist: [[Q(-(p * p) + q * q + t ** 3), `${pw(Q(-q), 2)} = ${q * q} je kladné, ale mínus pred ním ostáva: ${MI}${pw(Q(-q), 2)} = ${MI}${q * q}.`],
+      [Q(p * p - q * q + t ** 3), `${MI}${pw(p, 2)} = ${MI}${p * p}. Mínus sa neumocňuje, iba ${p}.`],
+      [Q(-(p * p) - q * q - t ** 3), `(${t})${sup(3)} = ${t ** 3} – nepárny exponent zachová znamienko.`],
+      [Q(-(p * p) - q * q + 3 * t), `(${t})${sup(3)} nie je ${t} · 3.`]],
+    expl: [`= ${MI}${p * p} ${MI} ${q * q} + ${par(t)}${sup(3)}`, `= ${MI}${p * p} ${MI} ${q * q} + ${par(t ** 3)} = <b>${qh(v)}</b>`,
+      `Pozor: ${MI}${pw(p, 2)} = ${MI}${p * p}, ale aj ${MI}${pw(Q(-q), 2)} = ${MI}${q * q}.`] });
+}
+
+/* =================================================================
+   TEST 2 – PRAVIDLÁ 1–8 (premena mocnín)
+   ================================================================= */
+const VARS = ['a', 'b', 'x', 'y'];
+const twoVars = () => { const v = pick(VARS); let w; do w = pick(VARS); while (w === v); return v < w ? [v, w] : [w, v]; };
+function B_mul(diff) {
+  const v = pick(VARS), neg = diff !== 'easy';
+  const m = neg ? (rnd(-6, 7) || 2) : rnd(2, 7), n = neg ? (rnd(-6, 5) || -3) : rnd(2, 7), s = m + n;
+  if (!s || (m * n === s)) return null;
+  const x = t => tf(1, [[v, t]]);
+  const text = `${pw(v, m)} · ${pw(v, n)}`;
+  return termQ({ diff, text, ans: x(s),
+    dist: [[x(m * n), `${R(6)} Pri násobení mocnín s rovnakým základom exponenty SČÍTAVAME: ${pw('x', 'm')} · ${pw('x', 'n')} = ${pw('x', 'm+n')}.`],
+      [tf(2, [[v, s]]), `Exponenty sa sčítajú, ale číslo 2 nevznikne: ${V(v)} · ${V(v)} = ${pw(v, 2)}, nie 2${V(v)}.`],
+      [m !== n ? x(m - n) : null, `${R(6)} Odčítava sa pri delení, pri násobení sčítavame.`],
+      [x(-s), `Pozor na znamienka: ${m} + ${par(n)} = ${s}.`], [x(s + 1), `Prepočítaj: ${m} + ${par(n)} = ${s}.`]],
+    ti: { text: `${text} = ${pw(v, '?')}`, val: Q(s), answer: pw(v, s), dist: [[Q(m * n), `${R(6)} Pri násobení exponenty sčítavame, nenásobíme.`], [Q(m - n), `${R(6)} Odčítava sa pri delení.`], [Q(-s), 'Pozor na znamienka.']] },
+    expl: [`${R(6)} ${pw('x', 'm')} · ${pw('x', 'n')} = ${pw('x', 'm+n')}`, `${text} = ${pw(v, `${m} + ${par(n)}`)} = ${pw(v, s)}`].concat(s < 0 ? [`${R(2)} ${pw(v, s)} = ${fr(1, pw(v, -s))}`] : []) });
+}
+function B_div(diff) {
+  const v = pick(VARS), neg = diff !== 'easy';
+  let m, n; if (neg) { m = rnd(-5, 6) || 4; n = rnd(-5, 7) || -2; } else { m = rnd(4, 10); n = rnd(2, m - 1); }
+  const s = m - n; if (!s) return null;
+  const x = t => tf(1, [[v, t]]), text = fr(pw(v, m), pw(v, n));
+  return termQ({ diff, text, ans: x(s),
+    dist: [[x(m + n), `${R(7)} Pri delení exponenty ODČÍTAVAME: ${fr(pw('x', 'm'), pw('x', 'n'))} = ${pw('x', 'm−n')}.`],
+      [n && m % n === 0 && m / n !== s ? x(m / n) : null, `${R(7)} Exponenty sa nedelia, ale odčítavajú.`],
+      [x(-s), `Pozor na poradie a znamienka: ${m} ${MI} ${par(n)} = ${s}.`], [x(m * n), 'Exponenty sa pri delení odčítavajú.'], [x(s + 1), `Prepočítaj: ${m} ${MI} ${par(n)} = ${s}.`]],
+    ti: { text: `${text} = ${pw(v, '?')}`, val: Q(s), answer: pw(v, s), dist: [[Q(m + n), `${R(7)} Pri delení exponenty odčítavame.`], [Q(-s), `Poradie: horný ${MI} dolný = ${m} ${MI} ${par(n)}.`]] },
+    expl: [`${R(7)} ${fr(pw('x', 'm'), pw('x', 'n'))} = ${pw('x', 'm−n')}`, `${text} = ${pw(v, `${m} ${MI} ${par(n)}`)} = ${pw(v, s)}`].concat(s < 0 ? [`${R(2)} ${pw(v, s)} = ${fr(1, pw(v, -s))}`] : []) });
+}
+function B_powpow(diff) {
+  const v = pick(VARS), neg = diff !== 'easy';
+  const m = neg ? pick([-4, -3, -2, 2, 3, 4, 5]) : rnd(2, 5), n = neg ? pick([-3, -2, 2, 3, 4]) : rnd(2, 4), p = m * n;
+  if (m + n === p) return null;
+  const x = t => tf(1, [[v, t]]), text = `(${pw(v, m)})${sup(n)}`;
+  return termQ({ diff, text, ans: x(p),
+    dist: [[x(m + n), `${R(8)} Mocnina mocniny → exponenty NÁSOBÍME: (${pw('a', 'm')})${sup('n')} = ${pw('a', 'm·n')}.`],
+      [m > 0 && n > 0 && m ** n <= 64 && m ** n !== p ? x(m ** n) : null, `${R(8)} Exponenty stačí vynásobiť, nie umocniť.`],
+      [x(-p), `Znamienko: ${par(m)} · ${par(n)} = ${p}.`], [tf(Math.abs(n), [[v, m]]), 'Umocňuje sa, nenásobí sa číslom.'], [x(p + 1), `${par(m)} · ${par(n)} = ${p}.`]],
+    ti: { text: `${text} = ${pw(v, '?')}`, val: Q(p), answer: pw(v, p), dist: [[Q(m + n), `${R(8)} Mocnina mocniny → exponenty násobíme.`], [Q(-p), 'Pozor na znamienko súčinu.']] },
+    expl: [`${R(8)} (${pw('a', 'm')})${sup('n')} = ${pw('a', 'm·n')}`, `${text} = ${pw(v, `${par(m)} · ${par(n)}`)} = ${pw(v, p)}`].concat(p < 0 ? [`${R(2)} ${pw(v, p)} = ${fr(1, pw(v, -p))}`] : []) });
+}
+function B_zero(diff) {
+  const v = pick(VARS), k = rnd(2, 9), r = Math.random();
+  if (r < 0.5) {
+    return termQ({ diff, text: `${k}${pw(v, 0)}`, ans: tf(k, []),
+      dist: [[tf(1, []), `Nultá mocnina sa týka iba ${V(v)}, číslo ${k} zostáva: ${k} · ${pw(v, 0)} = ${k} · 1 = ${k}.`], [tf(0, []), `${R(1)} ${pw(v, 0)} = 1, nie 0.`], [tf(k, [[v, 1]]), `${R(1)} ${pw(v, 0)} = 1, nie ${V(v)}.`], [tf(k + 1, []), `${k} · 1 = ${k}.`]],
+      expl: [`${R(1)} ${pw(v, 0)} = 1`, `${k}${pw(v, 0)} = ${k} · 1 = ${k}`] });
+  }
+  return termQ({ diff, text: `(${k}${V(v)})${sup(0)}`, ans: tf(1, []),
+    dist: [[tf(k, []), `${R(1)} Exponent 0 platí pre celú zátvorku: (${k}${V(v)})${sup(0)} = 1.`], [tf(0, []), `${R(1)} Nultá mocnina je 1, nie 0.`], [tf(k, [[v, 1]]), `${R(1)} Nultá mocnina je vždy 1.`]],
+    expl: [`${R(1)} ${pw('a', 0)} = 1 – tu je základom celá zátvorka (${k}${V(v)})`] });
+}
+function B_negexp(diff) {
+  const v = pick(VARS), n = rnd(1, 6), k = diff === 'easy' ? 1 : pick([1, 2, 3, 5]);
+  const text = `${k > 1 ? k : ''}${pw(v, -n)}`;
+  return termQ({ diff, ask: 'Prepíš bez záporného exponentu:', text, ans: tf(k, [[v, -n]]),
+    dist: [[tf(-k, [[v, n]]), `${R(2)} Záporný exponent nerobí záporné číslo: ${pw('a', MI + 'n')} = ${fr(1, pw('a', 'n'))}.`],
+      [k > 1 ? tf(Q(1, k), [[v, -n]]) : tf(-1, [[v, -n]]), k > 1 ? `Do menovateľa ide iba ${pw(v, n)} – číslo ${k} exponent nemá.` : `${R(2)} Výsledok je kladný.`],
+      [tf(k, [[v, n]]), `${R(2)} Pri zápornom exponente treba mocninu presunúť do menovateľa.`], [tf(Q(-k), [[v, -n]]), 'Znamienko sa nemení.']],
+    expl: [`${R(2)} ${pw('a', MI + 'n')} = ${fr(1, pw('a', 'n'))}`, `${text} = ${th(tf(k, [[v, -n]]))}`].concat(k > 1 ? [`Exponent ${MI}${n} patrí iba k ${V(v)}, nie k číslu ${k}.`] : []) });
+}
+function B_prodpow(diff) {
+  const [v, w] = twoVars(), a = rnd(1, 4), b = rnd(1, 3), n = rnd(2, 3), k = diff === 'easy' ? 1 : rnd(2, 5);
+  const base = tf(k, [[v, a], [w, b]]), ans = tpow(base, n);
+  const text = `(${th(base)})${sup(n)}`;
+  return termQ({ diff, text, ans,
+    dist: [[tf(k ** n, [[v, a * n], [w, b]]), `${R(4)} Umocňuje sa každý činiteľ v zátvorke – aj ${V(w)}.`],
+      [k > 1 ? tf(k, [[v, a * n], [w, b * n]]) : tf(n, [[v, a * n], [w, b * n]]), k > 1 ? `${R(4)} Umocniť treba aj číslo: ${pw(k, n)} = ${k ** n}.` : `${R(4)} Žiadne číslo pred premennými nevzniká – len sa umocňuje.`],
+      [tf(k ** n, [[v, a + n], [w, b + n]]), `${R(8)} Mocnina mocniny → exponenty násobíme, nesčítavame.`],
+      [k > 1 ? tf(k * n, [[v, a * n], [w, b * n]]) : null, `Číslo ${k} sa umocňuje: ${pw(k, n)} = ${k ** n}, nie ${k} · ${n}.`]],
+    expl: [`${R(4)} (a · b)${sup('n')} = ${pw('a', 'n')} · ${pw('b', 'n')}`, `${R(8)} každý exponent vynásob číslom ${n}`, `${text} = ${th(ans)}`] });
+}
+function B_fracpow(diff) {
+  const [v, w] = twoVars(), m = rnd(1, 4), n = rnd(1, 4), k = rnd(2, 3);
+  const text = `${LP}${fr(th(tf(1, [[v, m]])), th(tf(1, [[w, n]])))}${RP}${sup(k)}`;
+  const t = (a, b) => tf(1, [[v, a], [w, -b]]);
+  return termQ({ diff, text, ans: t(m * k, n * k),
+    dist: [[t(m * k, n), `${R(5)} Umocni aj menovateľa: ${fr('a', 'b')}${sup('n')} → ${fr(pw('a', 'n'), pw('b', 'n'))}.`], [t(m, n * k), `${R(5)} Umocni aj čitateľa.`],
+      [t(m + k, n + k), `${R(8)} Mocnina mocniny → exponenty násobíme.`], [tf(1, [[v, -m * k], [w, n * k]]), 'Pri kladnom exponente sa zlomok neprevracia.']],
+    expl: [`${R(5)} ${LP}${fr('a', 'b')}${RP}${sup('n')} = ${fr(pw('a', 'n'), pw('b', 'n'))}`, `${R(8)} ${pw(v, m)} na ${k}. → ${pw(v, m * k)}, ${pw(w, n)} na ${k}. → ${pw(w, n * k)}`] });
+}
+function B_fracneg(diff) {
+  const [v, w] = twoVars(), m = rnd(1, 3), n = rnd(1, 3), k = rnd(1, 3);
+  const text = `${LP}${fr(th(tf(1, [[v, m]])), th(tf(1, [[w, n]])))}${RP}${sup(-k)}`;
+  const t = (a, b) => tf(1, [[v, a], [w, -b]]);
+  return termQ({ diff, text, ans: t(-m * k, -n * k),
+    dist: [[t(m * k, n * k), `${R(3)} Záporný exponent → zlomok najprv prevráť: ${LP}${fr('a', 'b')}${RP}${sup(MI + 'n')} = ${LP}${fr('b', 'a')}${RP}${sup('n')}.`],
+      [tf(-1, [[v, -m * k], [w, n * k]]), 'Záporný exponent nemení znamienko.'], [t(-(m + k), -(n + k)), `${R(8)} Exponenty násobíme, nesčítavame.`], [t(-m * k, -n), `${R(5)} Umocni čitateľa aj menovateľa.`]],
+    expl: [`${R(3)} ${text} = ${LP}${fr(th(tf(1, [[w, n]])), th(tf(1, [[v, m]])))}${RP}${sup(k)}`, `${R(5)} a ${R(8)} = ${th(t(-m * k, -n * k))}`] });
+}
+function B_coef(diff) {
+  // (k x^m)^n ; k1 x^m · k2 x^n ; k1 x^m / k2 x^n
+  const v = pick(VARS), r = Math.random();
+  if (r < 0.35) {
+    const k = rnd(2, 5) * (diff === 'hard' && Math.random() < 0.5 ? -1 : 1), m = rnd(1, 4), n = rnd(2, 3);
+    const base = tf(k, [[v, m]]), ans = tpow(base, n), kn = k ** n;
+    return termQ({ diff, text: `(${th(base)})${sup(n)}`, ans,
+      dist: [[tf(k, [[v, m * n]]), `${R(4)} Umocniť treba aj číslo: (${k}${V(v)})${sup(n)} = ${pw(Q(k), n)} · ${pw(v, n)}.`], [tf(k * n, [[v, m * n]]), `Číslo ${k} sa umocňuje: ${pw(Q(k), n)} = ${kn}, nie ${par(k)} · ${n}.`],
+        [tf(kn, [[v, m + n]]), `${R(8)} Mocnina mocniny → exponenty násobíme.`], [tf(-kn, [[v, m * n]]), k < 0 ? (n % 2 ? 'Nepárny exponent → mínus zostáva.' : 'Párny exponent → mínus zmizne.') : 'Znamienko sa nemení.']],
+      expl: [`${R(4)} (${th(base)})${sup(n)} = ${pw(Q(k), n)} · (${pw(v, m)})${sup(n)}`, `${R(8)} = ${th(ans)}`] });
+  }
+  if (r < 0.65) {
+    const k1 = rnd(2, 6), k2 = rnd(2, 6), m = rnd(1, 6), n = rnd(1, 6);
+    const text = `${th(tf(k1, [[v, m]]))} · ${th(tf(k2, [[v, n]]))}`;
+    return termQ({ diff, text, ans: tf(k1 * k2, [[v, m + n]]),
+      dist: [[tf(k1 + k2, [[v, m + n]]), 'Čísla pred premennými NÁSOBÍME, nesčítavame.'], [tf(k1 * k2, [[v, m * n]]), `${R(6)} Exponenty pri násobení sčítavame.`], [tf(k1 + k2, [[v, m * n]]), `Čísla násob, exponenty sčítaj ${R(6)}.`], [tf(k1 * k2, [[v, m + n + 1]]), `${m} + ${n} = ${m + n}.`]],
+      expl: [`čísla: ${k1} · ${k2} = ${k1 * k2}`, `${R(6)} ${pw(v, m)} · ${pw(v, n)} = ${pw(v, m + n)}`] });
+  }
+  const k2 = rnd(2, 6), c = rnd(2, 6), k1 = k2 * c, m = rnd(4, 9), n = rnd(1, 7);
+  const text = fr(th(tf(k1, [[v, m]])), th(tf(k2, [[v, n]])));
+  return termQ({ diff, text, ans: tf(c, [[v, m - n]]),
+    dist: [[tf(k1 - k2, [[v, m - n]]), `Čísla DELÍME: ${k1} : ${k2} = ${c}.`], [tf(c, [[v, m + n]]), `${R(7)} Pri delení exponenty odčítavame.`], [tf(c, [[v, n - m]]), `${R(7)} Poradie: horný ${MI} dolný = ${m} ${MI} ${n}.`], [tf(k1, [[v, m - n]]), 'Aj čísla treba vydeliť.']],
+    expl: [`čísla: ${k1} : ${k2} = ${c}`, `${R(7)} ${fr(pw(v, m), pw(v, n))} = ${pw(v, `${m} ${MI} ${n}`)} = ${pw(v, m - n)}`].concat(m - n < 0 ? [`${R(2)} ${pw(v, m - n)} = ${fr(1, pw(v, n - m))}`] : []) });
+}
+
+/* =================================================================
+   TEST 3 – ZJEDNODUŠOVANIE AKO NA TABULI
+   ================================================================= */
+const FRE = () => { const d = pick([2, 3, 3, 4, 5, 7, 9]); let n; do n = rnd(1, 2 * d); while (n % d === 0 || gcd(B(n), B(d)) !== 1n); return Q(Math.random() < 0.5 ? -n : n, d); };
+const SFR = () => { const d = pick([1, 1, 2, 3, 5]); if (d === 1) return Q(rnd(-6, 6) || 2); return FRE(); };
+// zlomkové exponenty: x^p · x^q, x^p / x^q, (x^p)^n
+function C_frac(diff) {
+  const v = 'x', a = FRE(), b = diff === 'easy' ? FRE() : SFR();
+  const op = pick(['m', 'd', 'd', 'p']);
+  if (op === 'p') {
+    const n = pick([2, 3, -2, -3, 3]); const e = qmul(a, Q(n));
+    if (isInt(e) && diff === 'easy') return null;
+    const text = `(${pw(v, a)})${sup(n)}`;
+    const dists = [[qadd(a, Q(n)), `${R(8)} Mocnina mocniny → exponenty násobíme: ${par(a)} · ${par(Q(n))}.`], [qneg(e), 'Pozor na znamienko pri násobení.'], [Q(a.n * B(n), a.d * B(Math.abs(n))), `Pri násobení zlomku celým číslom násobíme iba čitateľa.`]];
+    return termQ({ diff, text, ans: tf(1, [[v, e]]), dist: dists.map(([q, w]) => [tf(1, [[v, q]]), w]),
+      ti: { ask: `Výsledok zapíš ako ${pw(v, '?')} – napíš exponent:`, text: `${text} = ${pw(v, '?')}`, val: e, answer: pw(v, e), dist: dists },
+      expl: [`${R(8)} ${text} = ${pw(v, `${par(a)} · ${par(Q(n))}`)}`, `${stepM(a, Q(n))}`].concat(e.n < 0n ? [`${R(2)} ${pw(v, e)} = ${fr(1, pw(v, qneg(e)))}`] : []) });
+  }
+  const mul = op === 'm', e = mul ? qadd(a, b) : qsub(a, b);
+  if (e.n === 0n) return null;
+  const text = mul ? `${pw(v, a)} · ${pw(v, b)}` : fr(pw(v, a), pw(v, b));
+  const L = a.d * b.d / gcd(a.d, b.d);
+  const wrongFrac = Q(mul ? a.n + b.n : a.n - b.n, a.d + b.d);
+  const dists = [[mul ? qsub(a, b) : qadd(a, b), mul ? `${R(6)} Pri násobení exponenty sčítavame.` : `${R(7)} Pri delení exponenty odčítavame – a pozor: ${MI} ${par(b)}${b.n < 0n ? ' = + ' + qh(qneg(b)) : ''}.`],
+    [qneg(e), 'Znamienka! Prepočítaj si to cez spoločného menovateľa.'],
+    [a.d !== 1n && b.d !== 1n && wrongFrac.n !== 0n ? wrongFrac : null, `Zlomky sa nesčítavajú „čitateľ + čitateľ, menovateľ + menovateľ“. Treba spoločného menovateľa (${L}).`],
+    [qmul(a, b), mul ? `${R(6)} Exponenty sa sčítavajú, nenásobia.` : 'Exponenty sa odčítavajú, nenásobia.']];
+  return termQ({ diff, text, ans: tf(1, [[v, e]]), dist: dists.map(([q, w]) => [q ? tf(1, [[v, q]]) : null, w]),
+    ti: { ask: `Výsledok zapíš ako ${pw(v, '?')} – napíš exponent:`, text: `${text} = ${pw(v, '?')}`, val: e, answer: pw(v, e), dist: dists },
+    expl: [`${mul ? R(6) : R(7)} ${text} = ${pw(v, `${qh(a)} ${mul ? '+' : MI} ${par(b)}`)}`, `exponent: ${stepAS(a, b, mul ? '+' : '-')}`, `= ${pw(v, e)}`].concat(e.n < 0n ? [`${R(2)} ${pw(v, e)} = ${th(tf(1, [[v, e]]))}`] : []) });
+}
+// (x^a / x^b)^n – ako Pr. 5
+function C_pr5(diff) {
+  const v = 'x', a = FRE(), b = Q(rnd(-6, 6) || -5), n = pick([2, 3, -2, 3]);
+  const inner = qsub(a, b), e = qmul(inner, Q(n)); if (e.n === 0n) return null;
+  const text = `${LP}${fr(pw(v, a), pw(v, b))}${RP}${sup(n)}`;
+  const dists = [[qmul(qadd(a, b), Q(n)), `${R(7)} V zlomku exponenty odčítavame: ${qh(a)} ${MI} ${par(b)}${b.n < 0n ? ' – a mínus mínus je plus!' : ''}`],
+    [inner, `${R(8)} Nezabudni vynásobiť exponentom ${n} za zátvorkou.`], [qneg(e), 'Pozor na znamienka.'], [qadd(inner, Q(n)), `${R(8)} Exponenty sa násobia, nesčítavajú.`]];
+  return termQ({ diff, text, ans: tf(1, [[v, e]]), dist: dists.map(([q, w]) => [tf(1, [[v, q]]), w]),
+    ti: { ask: `Výsledok zapíš ako ${pw(v, '?')} – napíš exponent:`, text: `${text} = ${pw(v, '?')}`, val: e, answer: pw(v, e), dist: dists },
+    expl: [`${R(7)} = [${pw(v, `${qh(a)} ${MI} ${par(b)}`)}]${sup(n)}`, `exponent: ${stepAS(a, b, '-')}`, `${R(8)} = ${pw(v, `${par(inner)} · ${par(Q(n))}`)} = ${pw(v, e)}`].concat(e.n < 0n ? [`${R(2)} = ${th(tf(1, [[v, e]]))}`] : []) });
+}
+// (k x^m / (j x^n))^p – ako (5x³ / 2x⁶)²
+function C_coefFrac(diff) {
+  const v = 'x'; let k = rnd(2, 7), j = rnd(2, 7); if (gcd(B(k), B(j)) !== 1n) return null;
+  const m = rnd(1, 7), n = rnd(1, 7), p = pick([2, 2, 3, -2]); if (m === n) return null;
+  const base = tdiv(tf(k, [[v, m]]), tf(j, [[v, n]])), ans = tpow(base, p);
+  const text = `${LP}${fr(th(tf(k, [[v, m]])), th(tf(j, [[v, n]])))}${RP}${sup(p)}`;
+  const P2 = Math.abs(p);
+  return termQ({ diff, text, ans,
+    dist: [[tpow(tdiv(tf(k, [[v, m]]), tf(j, [[v, n]])), 1), `${R(5)} Zátvorku treba umocniť na ${p}.`],
+      [tmul(T(Q(k, j)), tf(1, [[v, (m - n) * p]])), `${R(5)} Umocniť treba aj čísla: ${pw(k, P2)} a ${pw(j, P2)}.`],
+      [tmul(T(qpow(Q(k, j), p)), tf(1, [[v, (m + n) * p]])), `${R(7)} Exponenty v zlomku odčítavame: ${m} ${MI} ${n}.`],
+      [tmul(T(qpow(Q(k, j), p)), tf(1, [[v, (m - n) + p]])), `${R(8)} Exponenty násobíme číslom ${p}, nesčítavame.`],
+      [tmul(T(Q(k * P2, j * P2)), tf(1, [[v, (m - n) * p]])), `Čísla sa umocňujú: ${pw(k, P2)}, nie ${k} · ${P2}.`],
+      [p < 0 ? tmul(T(qpow(Q(k, j), -p)), tf(1, [[v, (m - n) * -p]])) : null, `${R(3)} Záporný exponent → zlomok prevráť.`]],
+    expl: (p < 0 ? [`${R(3)} ${text} = ${LP}${fr(th(tf(j, [[v, n]])), th(tf(k, [[v, m]])))}${RP}${sup(-p)}`] : [])
+      .concat([`${R(5)} čitateľ aj menovateľ umocni: ${pw(k, P2)} = ${k ** P2}, ${pw(j, P2)} = ${j ** P2}`, `${R(8)} ${pw(v, m)} → ${pw(v, m * P2)}, ${pw(v, n)} → ${pw(v, n * P2)}`, `${R(7)} vykráť ${V(v)}: výsledok ${th(ans)}`]) });
+}
+// ((2^a · x^b) / (2^c · x^d))^−n – ako na tabuli
+function C_big(diff) {
+  const nb = pick(['2', '2', '3']), v = 'x';
+  const a = rnd(-4, 4) || 3, b = rnd(-4, 4) || -2, c = rnd(-4, 4) || -3, d = rnd(-4, 5) || 5, n = pick([-3, -2, 2, 3, -2]);
+  const top = tf(1, [[nb, a], [v, b]]), bot = tf(1, [[nb, c], [v, d]]);
+  if (a === c || b === d) return null;
+  const ans = tpow(tdiv(top, bot), n);
+  const ex = (x, y) => tf(1, [[nb, x], [v, y]]);
+  const e2 = (a - c) * n, ex2 = (b - d) * n;
+  if (Math.abs(e2) > 24 || Math.abs(ex2) > 30) return null;
+  const text = `${LP}${fr(fac(nb, a) + ' · ' + fac(v, b), fac(nb, c) + ' · ' + fac(v, d))}${RP}${sup(n)}`;
+  return termQ({ diff, text, ans,
+    dist: [[ex((a + c) * n, (b + d) * n), `${R(7)} V zlomku exponenty odčítavame (horný ${MI} dolný), nesčítavame.`],
+      [ex(-e2, -ex2), n < 0 ? `${R(3)} Zlomok prevraciaš iba RAZ – a exponent potom bude kladný.` : 'Pri kladnom exponente sa zlomok neprevracia.'],
+      [ex(a - c + n, b - d + n), `${R(8)} Mocnina mocniny → exponenty násobíme, nesčítavame.`],
+      [ex(a - c, b - d), `${R(8)} Nezabudni na exponent ${n} za zátvorkou.`],
+      [ex(e2, (b + d) * n), `${R(7)} Aj pri ${V(v)} odčítavaj: ${b} ${MI} ${par(d)}.`]],
+    expl: (n < 0 ? [`${R(3)} prevráť zlomok: ${LP}${fr(fac(nb, c) + ' · ' + fac(v, d), fac(nb, a) + ' · ' + fac(v, b))}${RP}${sup(-n)}`] : [])
+      .concat([`${R(7)} ${nb}: ${stepAS(Q(a), Q(c), '-')}, ${V(v)}: ${stepAS(Q(b), Q(d), '-')}`, `${R(8)} vynásob ${par(Q(n))}: ${nb}${sup(e2)}, ${V(v)}${sup(ex2)}`, `${R(2)} záporné exponenty presuň do menovateľa: ${th(ans)}`]) });
+}
+
+/* ---------- výber ---------- */
+const GEN = {
+  1: { easy: [A_basic, A_basic, A_zero, A_negbase], medium: [A_minusvs, A_negbase, A_negexp, A_negexp, A_frac, A_fracneg, A_zero], hard: [A_board, A_board, A_rulesNum, A_fracneg, A_negneg] },
+  2: { easy: [B_mul, B_div, B_powpow, B_zero, B_negexp], medium: [B_mul, B_div, B_powpow, B_prodpow, B_fracpow, B_negexp, B_coef], hard: [B_coef, B_fracneg, B_prodpow, B_mul, B_div, B_powpow] },
+  3: { easy: [C_frac, C_frac, B_coef], medium: [C_frac, C_pr5, C_coefFrac], hard: [C_pr5, C_coefFrac, C_big, C_big] }
+};
+function generate(test, diff, avoid) {
+  for (let t = 0; t < 400; t++) {
+    const d = diff === 'mix' ? pick(['easy', 'medium', 'hard']) : diff;
+    const tt = test === 4 ? pick([1, 2, 3]) : test;
+    let q = null;
+    try { q = pick(GEN[tt][d])(d); } catch (e) { q = null; }
+    if (!q) continue;
+    if (avoid && avoid.has(q.text)) continue;
+    if (avoid) avoid.add(q.text);
+    q.diff = d; q.src = tt;
+    return q;
+  }
+  return null;
+}
+
+/* ---------- kontrola písanej odpovede ---------- */
+function parseNum(s) {
+  s = String(s).replace(/[\s ]/g, '').replace(/[−–—]/g, '-').replace(/\./g, ',');
+  if (!s) return null;
+  let m = s.match(/^(-?)(\d+)\/(-?)(\d+)$/);
+  if (m) { if (B(m[4]) === 0n) return null; const neg = (m[1] === '-') !== (m[3] === '-'); const q = Q((neg ? -1n : 1n) * B(m[2]), B(m[4])); q.unred = gcd(B(m[2]), B(m[4])) !== 1n; return q; }
+  m = s.match(/^(-?)(\d*)(?:,(\d+))?$/);
+  if (m && (m[2] || m[3])) { const fp = m[3] || ''; return Q((m[1] === '-' ? -1n : 1n) * B((m[2] || '0') + fp), 10n ** B(fp.length)); }
+  return null;
+}
+function checkTyped(q, typed) {
+  const t = String(typed || '').trim();
+  if (!t) return { verdict: 'wrong', note: 'Prázdna odpoveď.' };
+  const v = parseNum(t);
+  if (!v) return { verdict: 'wrong', note: 'Neplatný zápis. Píš napr. 8, −3, 1/8, −38/35 alebo 0,25.' };
+  const want = q.typed.val;
+  if (qeq(v, want)) return v.unred ? { verdict: 'half', note: 'Hodnota sedí, ale zlomok treba skrátiť na ' + qh(want) + '.' } : { verdict: 'ok' };
+  const hit = (q.dist || []).find(d => qeq(d.v, v));
+  if (hit) return { verdict: 'wrong', why: hit.why };
+  if (qeq(qneg(v), want)) return { verdict: 'wrong', why: 'Číslo sedí, ale znamienko nie. Skontroluj mínusy.' };
+  return { verdict: 'wrong', why: null };
+}
+
+const api = { generate, checkTyped, parseNum, Q, qh, th, tf, tpow, tdiv, tmul, tkey, qeq, GEN, shuffle, pick, rnd, eH, fr, pw };
+root.Mat = api;
+if (typeof module !== 'undefined') module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* ===== matika – aplikácia ===== */
+(function () {
+'use strict';
+const M = window.Mat;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const PFX = 'matika_';
+const ls = { get(k) { try { return localStorage.getItem(PFX + k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(PFX + k, v); } catch (e) {} } };
+
+const N_Q = 10;
+const TIME = { mcq: { easy: 35, medium: 50, hard: 75 }, typed: { easy: 50, medium: 70, hard: 100 } };
+const DIFF = {
+  easy: { lbl: 'Ľahké' }, medium: { lbl: 'Stredné' }, hard: { lbl: 'Ťažké' }, mix: { lbl: 'Mix' }
+};
+const DIFF_D = {
+  1: { easy: 'Obyčajné mocniny, a⁰, a¹, záporný základ', medium: 'Mínus pred mocninou, záporný exponent, zlomky', hard: 'Celé príklady ako na tabuli: −(−8 + 5²)² − (−4)³ − 8²', mix: 'Všetko dokopy, náhodne' },
+  2: { easy: 'Jedno pravidlo: (6), (7), (8), (1), (2)', medium: 'Záporné exponenty, (4), (5), čísla pred premennými', hard: 'Kombinácie pravidiel, (3) prevrátenie zlomku', mix: 'Všetko dokopy, náhodne' },
+  3: { easy: 'Zlomky v exponente: x^(−4/5) · x^(2/7)', medium: 'Pr. 5: (x^(−4/9) : x^(−5))³, (5x³ / 2x⁶)²', hard: 'Celé príklady z tabule: ((2³·x⁻²)/(2⁻³·x⁵))⁻³', mix: 'Všetko dokopy, náhodne' },
+  4: { easy: 'Ľahké zo všetkých troch', medium: 'Stredné zo všetkých troch', hard: 'Ťažké zo všetkých troch', mix: 'Náhodne zo všetkého' }
+};
+const TEST = { 1: 'S číslami', 2: 'Pravidlá 1–8', 3: 'Zjednodušovanie ako na tabuli', 4: 'Všetko naraz' };
+const TOPICS = {
+  moc: { lbl: 'Mocniny', e: '', t: '', tests: [
+    [1, '🔢', 'S číslami', 'Výpočet mocnín: záporný základ, nulový a záporný exponent, zlomky.'],
+    [2, '📜', 'Pravidlá 1–8', 'Premena a úprava mocnín podľa pravidiel 1–8.'],
+    [3, '🧑‍🏫', 'Zjednodušovanie ako na tabuli', 'Zjednodušovanie výrazov, zlomky v exponente, výsledok s kladnými exponentmi.'],
+    [4, '🤯', 'Všetko naraz', 'Príklady zo všetkých troch častí.']] }
+};
+let TOPIC = 'moc';
+const TKEY = 'total_sec';
+function totalSec() { return +ls.get(TKEY) || 0; }
+function addTotal(sec) { ls.set(TKEY, String(totalSec() + Math.max(0, Math.round(sec)))); renderWasted(); }
+function fmtLong(sec) { const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return h ? `${h} h ${m} min` : m ? `${m} min ${s} s` : `${s} s`; }
+function renderWasted() {
+  const t = totalSec(), el = document.getElementById('wasted'); if (!el) return;
+  el.innerHTML = 'Celkový čas precvičovania: <b>' + (t ? fmtLong(t) : '0 s') + '</b>';
+}
+const SHAPES = ['▲', '◆', '●', '■'];
+const fmtDur = sec => { const m = Math.floor(sec / 60), s = sec % 60; return m ? `${m} min ${s} s` : `${s} s`; };
+
+const OK = ['Hm. Náhoda?', 'Okej, toto si vedela. Neviem prečo.', 'Správne. Matika je z toho smutná.', 'No pozrime sa. Mozog funguje.', 'Správne. Ani som to nečakal.', 'Bod pre teba, mínus bod pre matiku.', 'Zase správne? Začína to byť podozrivé.'];
+const BAD = ['Nevadí, aj Pytagoras mal zlé dni.', 'Matika 1 : Ty 0. Zatiaľ.', 'Tak toto nie. Ale pozri prečo 👇', 'Skoro. Teda… nie úplne skoro.', 'Kalkulačka sa zasmiala. Potichu.', 'Nič to, od toho je to cvičenie.'];
+const TIMEOUT = ['Čas vypršal. Matika vyhrala na body.', 'Tik-tak… a je po čase.', 'Zamyslela si sa tak hlboko, že čas ušiel.'];
+const STREAK = { 3: '3 za sebou?! Začínaš sa učiť. Fuj.', 5: '5 za sebou. Toto už nie je náhoda.', 7: '7 za sebou. Matika hľadá iný predmet, ktorý by ťa trápil.', 10: 'Desať z desiatich v rade. Kto si a čo si urobila s mojou neterou?' };
+
+/* ---------- ujo ---------- */
+const UJO_BAD = ['Hahaha, toto fakt nie. Skús ešte raz, princezná.', 'Aj kalkulačka sa hanbí. A to je len plast.', 'Toto si si vymyslela, priznaj sa.', 'Ujo sa smeje, ty počítaj!', 'Exponenty sa nesčítavajú len tak, kamoška!', 'Mínusy ťa nemajú rady, čo?', 'Zas zle, píšem si to.', 'Pozri sa na ťahák. Ten na lavici. 👀', 'Učiteľka by sa rozplakala. Ja sa smejem.'];
+const UJO_TIME = ['Tak to si prešvihla!', 'Zaspala si nad tým? Ja áno.', 'Halóó, je tam niekto?'];
+const UJO_PROUD = ['No vidíš, keď chceš.', 'Náhoda. Určite náhoda.', 'Isto si podvádzala!', 'Haleluja!!', 'Konečne môžem byť trošku hrdý!', 'Kto si a čo si urobila s mojou neterou?!'];
+let ocT = null, ocLast = '';
+function ocPick(a) { let t; do { t = a[Math.floor(Math.random() * a.length)]; } while (a.length > 1 && t === ocLast); ocLast = t; return t; }
+function ujo() {}
+function ujoOld(mode, text, ms) {
+  const el = document.getElementById('ocino'); if (!el) return;
+  el.className = 'ocino ' + mode; document.getElementById('ocBub').textContent = text;
+  void el.offsetWidth; el.classList.add('show');
+  clearTimeout(ocT); ocT = setTimeout(() => el.classList.remove('show'), ms || 4200);
+}
+function ujoHide() { clearTimeout(ocT); const el = document.getElementById('ocino'); if (el) el.classList.remove('show'); }
+
+/* ---------- úložisko ---------- */
+const KEY = 'history_v1';
+function loadHist() { try { return JSON.parse(ls.get(KEY)) || []; } catch (e) { return []; } }
+function saveHist(h) { ls.set(KEY, JSON.stringify(h.slice(0, 200))); }
+
+/* ---------- maskot ---------- */
+function mascot() {}
+function mascotOld(cls) {
+  document.querySelectorAll('.mascot').forEach(el => { el.classList.remove('ok', 'boom'); void el.offsetWidth; if (cls) el.classList.add(cls); });
+}
+
+/* ---------- navigácia ---------- */
+let S = null;
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  window.scrollTo(0, 0);
+  if (id === 'home') { mascot(null); renderWasted(); }
+  if (S && !S.over && id !== 'quiz') { S.over = true; addTotal((Date.now() - S.t0) / 1000); }
+  ujoHide();
+}
+document.addEventListener('click', e => { const go = e.target.closest('[data-go]'); if (go) { stopTimer(); show(go.dataset.go); } });
+function renderTopics() {
+  $('#topics').innerHTML = Object.entries(TOPICS).map(([k, t]) => `<button class="topic${k === TOPIC ? ' on' : ''}" data-topic="${k}"><span class="te">${t.e}</span><span class="tl">${t.lbl}</span></button>`).join('')
+    + `<button class="topic lock" disabled><span class="te">🔒</span><span class="tl">Ďalšie učivo</span></button>`;
+  $('#tests').innerHTML = TOPICS[TOPIC].tests.map(([id, e, t, d]) => `<button class="big" data-test="${id}"><span class="badge">${e}</span><span class="bt">${t}</span><span class="bs">${d}</span></button>`).join('');
+  $('#tests').querySelectorAll('[data-test]').forEach(b => b.addEventListener('click', () => openDiff(+b.dataset.test)));
+}
+renderTopics(); renderWasted();
+$('#btnHist').addEventListener('click', () => { renderHist(); show('history'); });
+$('#btnCheat').addEventListener('click', () => show('cheat'));
+$('#btnAgain').addEventListener('click', () => startTest(S.test, S.diff));
+
+function openDiff(test) {
+  $('#diffTitle').textContent = TEST[test];
+  $('#diffList').innerHTML = Object.entries(DIFF).map(([k, d]) =>
+    `<button class="big" data-d="${k}"><span class="bt">${d.lbl}</span><span class="bs">${DIFF_D[test][k]}</span></button>`).join('');
+  $('#diffList').querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => startTest(test, b.dataset.d)));
+  show('diff');
+}
+
+function startTest(test, diff) {
+  const avoid = new Set(), qs = [];
+  for (let i = 0; i < N_Q; i++) { const q = M.generate(test, diff, avoid); if (q) { q.time = TIME[q.typed ? 'typed' : 'mcq'][q.diff]; qs.push(q); } }
+  S = { test, diff, qs, i: 0, t0: Date.now(), ans: 0, score: 0, streak: 0, best: 0, correct: 0, half: 0, mistakes: [] };
+  show('quiz');
+  renderQ();
+}
+
+/* ---------- časovač ---------- */
+let tInt = null, tStart = 0;
+function startTimer(sec) {
+  stopTimer();
+  tStart = performance.now();
+  const bar = $('#timerBar'), box = $('#timer');
+  box.className = 'timer';
+  const tick = () => {
+    const el = (performance.now() - tStart) / 1000, left = Math.max(0, 1 - el / sec);
+    bar.style.width = (left * 100) + '%';
+    box.className = 'timer' + (left < 0.15 ? ' crit' : left < 0.35 ? ' warn' : '');
+    const tw = document.getElementById('twrap'); if (tw) { tw.classList.toggle('burn', left < 0.35); tw.classList.toggle('burn2', left < 0.15); }
+    if (el >= sec) { stopTimer(); answer(null, true); }
+  };
+  tick(); tInt = setInterval(tick, 100);
+}
+function stopTimer() { if (tInt) { clearInterval(tInt); tInt = null; } const tw = document.getElementById('twrap'); if (tw) tw.classList.remove('burn', 'burn2'); }
+const elapsed = () => (performance.now() - tStart) / 1000;
+
+/* ---------- písanie: vlastná klávesnica ---------- */
+let typedVal = '';
+const showTyped = s => s.replace(/-/g, '−');
+function renderDisp() { const d = $('#dv'); if (d) d.textContent = showTyped(typedVal); }
+function typeKey(k) {
+  const q = S && S.qs[S.i]; if (!q || !q.typed || q.done) return;
+  if (k === 'OK') { answer(typedVal); return; }
+  if (k === '⌫') typedVal = typedVal.slice(0, -1);
+  else if (k === '−') typedVal = typedVal.startsWith('-') ? typedVal.slice(1) : '-' + typedVal;
+  else if (k === '/') { if (typedVal.replace('-', '') && !typedVal.includes('/') && !typedVal.includes(',')) typedVal += '/'; }
+  else if (k === ',') { if (!typedVal.includes(',') && !typedVal.includes('/')) typedVal += (/\d$/.test(typedVal) ? '' : '0') + ','; }
+  else if (/^\d$/.test(k) && typedVal.length < 14) typedVal += k;
+  renderDisp();
+}
+document.addEventListener('keydown', e => {
+  const q = S && S.qs[S.i]; if (!q || !q.typed || q.done || !$('#quiz').classList.contains('on')) return;
+  const map = { Backspace: '⌫', Enter: 'OK', '-': '−', '/': '/', ',': ',', '.': ',' };
+  const k = /^\d$/.test(e.key) ? e.key : map[e.key];
+  if (k) { e.preventDefault(); typeKey(k); }
+});
+
+/* ---------- otázka ---------- */
+function header() {
+  const q = S.qs[S.i];
+  $('#qNum').innerHTML = `Otázka ${S.i + 1}/${S.qs.length} <span class="muted">· ${DIFF[q.diff].lbl}</span>`;
+  $('#qScore').textContent = S.score + ' b';
+  $('#qStreak').textContent = S.streak >= 2 ? 'séria ' + S.streak + ' · ' : '';
+}
+function renderQ() {
+  const q = S.qs[S.i];
+  mascot(null); ujoHide(); header();
+  $('#feedback').innerHTML = '';
+  $('#prompt').innerHTML = `<p class="ask">${q.ask}</p><div class="paper math mq">${q.text}${q.typed ? '' : ' <span class="eq">= ?</span>'}</div>`;
+  const A = $('#answers');
+  if (q.typed) {
+    typedVal = '';
+    const keys = ['7', '8', '9', '⌫', '4', '5', '6', '/', '1', '2', '3', '−', '0', ',', 'OK'];
+    A.innerHTML = `<div class="typed">
+      <div class="disp"><span id="dv"></span><i class="caret"></i></div>
+      <div class="pad">${keys.map(k => `<button type="button" data-k="${k}"${k === 'OK' ? ' class="okk"' : ''}>${k === 'OK' ? 'Odoslať ✓' : k}</button>`).join('')}</div>
+      <p class="hint">${q.typed.mode === 'exp' ? 'Napíš iba exponent – celé číslo alebo zlomok, napr. −38/35.' : 'Celé číslo, zlomok (1/8) alebo desatinné číslo (0,25). Neskrátený zlomok = polovica bodov.'}</p></div>`;
+    A.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => typeKey(b.dataset.k)));
+  } else {
+    A.innerHTML = `<div class="opts two">` + q.opts.map((o, i) =>
+      `<button class="opt c${i}" data-i="${i}"><span class="shp">${SHAPES[i]}</span><span class="math">${o.text}</span></button>`).join('') + '</div>';
+    A.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => answer(+b.dataset.i)));
+  }
+  startTimer(q.time);
+}
+
+/* ---------- vyhodnotenie ---------- */
+function answer(choice, timeout) {
+  const q = S.qs[S.i];
+  if (q.done) return;
+  q.done = true;
+  stopTimer();
+  const t = Math.min(elapsed(), q.time);
+  S.ans += t;
+  let verdict = 'wrong', why = null, note = '', yours = '';
+  if (timeout) verdict = 'timeout';
+  else if (q.typed) {
+    yours = esc(showTyped(String(choice || '').trim()));
+    const r = M.checkTyped(q, choice);
+    verdict = r.verdict; why = r.why || null; note = r.note || '';
+  } else {
+    const o = q.opts[choice];
+    verdict = o.ok ? 'ok' : 'wrong'; why = o.why || null; yours = o.text;
+  }
+  let pts = 0;
+  if (verdict === 'ok' || verdict === 'half') {
+    const max = q.typed ? 150 : 100;
+    pts = Math.round(max * (1 - 0.5 * t / q.time));
+    if (verdict === 'half') pts = Math.round(pts / 2);
+    S.streak++; S.best = Math.max(S.best, S.streak);
+    if (S.streak >= 2) pts += 10 * Math.min(S.streak - 1, 5);
+    if (verdict === 'ok') S.correct++; else S.half++;
+  } else {
+    S.streak = 0;
+    S.mistakes.push({ q, yours: timeout ? '(čas vypršal)' : (yours || '(nič)') });
+  }
+  S.score += pts;
+  header();
+
+  if (!q.typed) {
+    document.querySelectorAll('#answers .opt').forEach((b, i) => {
+      b.disabled = true;
+      const o = q.opts[i];
+      if (o.ok) { b.classList.add('right'); b.insertAdjacentHTML('beforeend', '<span class="mark">✓</span>'); }
+      else if (i === choice) { b.classList.add('wrong'); b.insertAdjacentHTML('beforeend', '<span class="mark">✗</span>'); }
+      else b.classList.add('dim');
+    });
+  } else document.querySelectorAll('#answers button').forEach(b => b.disabled = true);
+
+  const good = verdict === 'ok' || verdict === 'half';
+  mascot(good ? 'ok' : 'boom');
+  if (false) {
+    const qz = document.getElementById('quiz'); qz.classList.remove('shake'); void qz.offsetWidth; qz.classList.add('shake');
+    const fl = document.getElementById('flash'); if (fl) { fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); }
+    if (navigator.vibrate) try { navigator.vibrate(120); } catch (e) {}
+  }
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  let head, snark, cls;
+  if (verdict === 'ok') { head = 'Správne ✓'; snark = ''; cls = 'ok'; }
+  else if (verdict === 'half') { head = 'Čiastočne správne (polovica bodov)'; snark = ''; cls = 'half'; }
+  else if (verdict === 'timeout') { head = 'Čas vypršal'; snark = ''; cls = 'bad'; }
+  else { head = 'Nesprávne ✗'; snark = ''; cls = 'bad'; }
+  
+
+  const bd = q.expl.map(l => `<li class="math">${l}</li>`).join('');
+  let html = `<div class="fb ${cls}"><span class="pts${pts ? '' : ' zero'}">+${pts}</span><div class="head">${head}</div>${snark ? `<div class="snark">${esc(snark)}</div>` : ''}`;
+  if (note) html += `<div class="ans">${note}</div>`;
+  if (!good) {
+    html += `<div class="ans">Správne: <b class="math">${q.answer}</b>${q.typed && yours ? `<br><span style="color:var(--muted)">Ty: ${yours}</span>` : ''}</div>`;
+    if (why) html += `<div class="explain"><div class="t">Kde je chyba</div><div class="math">${why}</div></div>`;
+    html += `<div class="explain"><div class="t">Ako na to</div><ul>${bd}</ul></div>`;
+  } else {
+    html += `<details class="more"><summary>Zobraziť postup</summary><div class="explain"><ul>${bd}</ul></div></details>`;
+  }
+  html += `<button class="primary" id="next">${S.i + 1 < S.qs.length ? 'Ďalej →' : 'Výsledok →'}</button></div>`;
+  $('#feedback').innerHTML = html;
+  $('#next').addEventListener('click', next);
+  setTimeout(() => $('#feedback').scrollIntoView({ block: 'nearest' }), 60);
+}
+function next() { S.i++; if (S.i < S.qs.length) { renderQ(); window.scrollTo(0, 0); } else finish(); }
+
+/* ---------- výsledok ---------- */
+function finish() {
+  stopTimer();
+  const dur = Math.round((Date.now() - S.t0) / 1000), ansDur = Math.round(S.ans);
+  if (!S.over) { S.over = true; addTotal(dur); }
+  const tot = S.qs.length, pct = Math.round(100 * (S.correct + S.half * 0.5) / tot);
+  const grade = pct >= 90 ? 1 : pct >= 75 ? 2 : pct >= 50 ? 3 : pct >= 30 ? 4 : 5;
+  const gradeNote = { 1: 'no toto si odpísala', 2: 'skoro dobre, skoro', 3: 'trojka, ako sme sa dohodli', 4: 'no neviem, neviem…', 5: 'odovzdaj žiacku' }[grade];
+  const hist = loadHist();
+  hist.unshift({ v: 1, ts: Date.now(), test: S.test, diff: S.diff, score: S.score, correct: S.correct, half: S.half, total: tot, dur });
+  saveHist(hist);
+  $('#resultBox').innerHTML = `<div class="stat">${TEST[S.test]} · ${DIFF[S.diff].lbl}</div>
+    <div class="gradebox"><small>známka</small><b>${grade}</b></div><div class="score">${S.score} b</div>
+    <div class="stat">${S.correct}/${tot} správne${S.half ? ` (+${S.half} s výhradou)` : ''} · ${pct} % · najdlhšia séria ${S.best}</div>
+    <div class="stat">⏱ Test trval ${fmtDur(dur)} (z toho premýšľanie nad odpoveďami ${fmtDur(ansDur)})</div>
+    <div class="stat">Celkový čas precvičovania: ${fmtLong(totalSec())}</div>`;
+  let mh = '';
+  if (S.mistakes.length) {
+    mh = `<h2 style="margin-top:24px">Prehľad chýb</h2><p class="sub">Príklady s chybou a správne výsledky.</p>`;
+    for (const { q, yours } of S.mistakes) mh += `<div class="mist"><div class="paper math mq sm">${q.text}</div><div class="yours">Ty: <span class="math">${yours}</span></div><div class="good">Správne: <span class="math">${q.answer}</span></div></div>`;
+  } else mh = `<p class="empty">Bez chyby.</p>`;
+  $('#mistakes').innerHTML = mh;
+  show('results');
+  mascot(pct >= 50 ? 'ok' : 'boom');
+}
+
+/* ---------- história ---------- */
+function renderHist() {
+  const h = loadHist().filter(r => TEST[r.test] && DIFF[r.diff]);
+  const wasted = `<div class="wasted">Celkový čas precvičovania: <b>${fmtLong(totalSec())}</b></div>`;
+  if (!h.length) { $('#histBox').innerHTML = wasted + '<p class="empty">Zatiaľ žiadny dokončený test.</p>'; return; }
+  const best = {};
+  for (const r of h) { const k = r.test + '|' + r.diff; if (!best[k] || r.score > best[k].score) best[k] = r; }
+  let html = wasted + '<h3 style="margin:8px 0 0">Najlepšie skóre</h3><div class="best">';
+  for (const t of [1, 2, 3, 4]) for (const d of Object.keys(DIFF)) {
+    const b = best[t + '|' + d]; if (!b) continue;
+    html += `<div><small>${TEST[t]} · ${DIFF[d].lbl}</small><b>${b.score} b</b> <small>${b.correct}/${b.total}</small></div>`;
+  }
+  html += '</div><h3 style="margin:8px 0">Všetky pokusy</h3>';
+  const fmt = ts => { const d = new Date(ts); return d.toLocaleDateString('sk-SK') + ' ' + d.toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' }); };
+  for (const r of h) html += `<div class="hrow"><div>${TEST[r.test]} · ${DIFF[r.diff].lbl}<small>${fmt(r.ts)}${r.dur ? ' · ⏱ ' + fmtDur(r.dur) : ''}</small></div><div class="p">${r.score} b<small>${r.correct}/${r.total}${r.half ? ' +' + r.half + '½' : ''}</small></div></div>`;
+  html += '<button class="danger" id="clr">Vymazať históriu</button>';
+  $('#histBox').innerHTML = html;
+  $('#clr').addEventListener('click', function () {
+    if (this.dataset.sure) { saveHist([]); renderHist(); }
+    else { this.dataset.sure = '1'; this.textContent = 'Naozaj vymazať? Klikni znova.'; }
+  });
+}
+
+/* ---------- záloha ---------- */
+const panel = $('#panel');
+function closePanel() { panel.innerHTML = ''; }
+function panelMsg(t, err) { const m = panel.querySelector('.msg'); if (m) { m.textContent = t; m.classList.toggle('err', !!err); } }
+function backupData() { return { app: 'matika', v: 1, ts: Date.now(), history: loadHist(), total: totalSec() }; }
+function backupName() { const d = new Date(); const z = n => String(n).padStart(2, '0'); return `matika-zaloha-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}.json`; }
+$('#btnBackup').addEventListener('click', () => {
+  if (panel.dataset.k === 'b' && panel.innerHTML) { closePanel(); return; }
+  panel.dataset.k = 'b';
+  const n = loadHist().length, canShare = !!(navigator.canShare && window.File);
+  panel.innerHTML = `<div class="panel"><button class="x" data-close>✕</button><h3>Záloha</h3>
+    <p>Uloží históriu skóre (${n} ${n === 1 ? 'pokus' : n >= 2 && n <= 4 ? 'pokusy' : 'pokusov'}) do súboru. Hodí sa pri výmene mobilu alebo pred odinštalovaním.</p>
+    <div class="acts"><button class="primary" id="bkSave">Uložiť zálohu do súboru</button>
+      ${canShare ? '<button class="ghost" id="bkShare">Poslať zálohu (WhatsApp, Disk, e-mail…)</button>' : ''}
+      <button class="ghost" id="bkLoad">Obnoviť zo zálohy</button></div><div class="msg"></div></div>`;
+  panel.querySelector('[data-close]').addEventListener('click', closePanel);
+  $('#bkSave').addEventListener('click', () => {
+    try {
+      const blob = new Blob([JSON.stringify(backupData(), null, 1)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = backupName();
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      panelMsg('Záloha uložená do Stiahnutých súborov.');
+    } catch (e) { panelMsg('Uloženie sa nepodarilo.', true); }
+  });
+  const sh = $('#bkShare');
+  if (sh) sh.addEventListener('click', async () => {
+    try {
+      const f = new File([JSON.stringify(backupData(), null, 1)], backupName(), { type: 'application/json' });
+      if (!navigator.canShare({ files: [f] })) { panelMsg('Tento mobil neumožňuje poslať súbor. Použi „Uložiť zálohu do súboru“.', true); return; }
+      await navigator.share({ files: [f], title: 'matika – záloha' }); panelMsg('Záloha odoslaná.');
+    } catch (e) { if (e && e.name !== 'AbortError') panelMsg('Poslanie sa nepodarilo.', true); }
+  });
+  $('#bkLoad').addEventListener('click', () => { $('#restoreFile').value = ''; $('#restoreFile').click(); });
+});
+$('#restoreFile').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const d = JSON.parse(rd.result);
+      if (!d || d.app !== 'matika' || !Array.isArray(d.history)) throw new Error('bad');
+      const cur = loadHist(), seen = new Set(cur.map(r => r.ts + '|' + r.score)); let added = 0;
+      for (const r of d.history) {
+        if (!r || typeof r.ts !== 'number' || typeof r.score !== 'number' || !TEST[r.test] || !DIFF[r.diff]) continue;
+        const k = r.ts + '|' + r.score; if (seen.has(k)) continue; seen.add(k); cur.push(r); added++;
+      }
+      cur.sort((a, b) => b.ts - a.ts); saveHist(cur);
+      if (typeof d.total === 'number' && d.total > totalSec()) ls.set(TKEY, String(Math.round(d.total)));
+      renderWasted();
+      panelMsg(added ? `Obnovené: ${added} ${added === 1 ? 'pokus' : added <= 4 ? 'pokusy' : 'pokusov'}. Hotovo.` : 'Všetko zo zálohy tu už bolo, nič nové.');
+    } catch (er) { panelMsg('Toto nie je záloha z matiky. Skús iný súbor.', true); }
+  };
+  rd.readAsText(f);
+});
+
+/* ---------- inštalácia ---------- */
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
+const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function syncInstallBtn() { if (isStandalone()) $('#btnInstall').textContent = 'Nainštalované'; }
+syncInstallBtn();
+window.addEventListener('appinstalled', () => { installEvt = null; syncInstallBtn(); if (panel.dataset.k === 'i') panelMsg('Hotovo. Ikona je na ploche.'); });
+$('#btnInstall').addEventListener('click', async () => {
+  if (panel.dataset.k === 'i' && panel.innerHTML) { closePanel(); return; }
+  panel.dataset.k = 'i';
+  let body;
+  if (isStandalone()) body = '<p>Apka už je nainštalovaná.</p>';
+  else if (installEvt) body = '<p>Pridá ikonu na plochu. Apka potom pôjde aj bez internetu a skóre zostane v mobile.</p><div class="acts"><button class="primary" id="doInstall">Nainštalovať na plochu</button></div>';
+  else if (isIOS()) body = '<p>Na iPhone to ide cez Safari:</p><ol><li>Otvor túto stránku v <b>Safari</b>.</li><li>Ťukni na <b>Zdieľať</b> (štvorec so šípkou).</li><li>Zvoľ <b>Pridať na plochu</b> a potvrď <b>Pridať</b>.</li></ol>';
+  else body = '<p>V Chrome na Androide:</p><ol><li>Ťukni vpravo hore na <b>⋮</b>.</li><li>Zvoľ <b>Inštalovať aplikáciu</b> alebo <b>Pridať na plochu</b>.</li><li>Potvrď.</li></ol><p>Ak to tam nie je, otvor stránku v Chrome (nie v Messengeri či Instagrame).</p>';
+  panel.innerHTML = `<div class="panel"><button class="x" data-close>✕</button><h3>Inštalácia</h3>${body}<div class="msg"></div></div>`;
+  panel.querySelector('[data-close]').addEventListener('click', closePanel);
+  const di = $('#doInstall');
+  if (di) di.addEventListener('click', async () => {
+    try { installEvt.prompt(); const r = await installEvt.userChoice; installEvt = null;
+      panelMsg(r && r.outcome === 'accepted' ? 'Hotovo! Ikona je na ploche.' : 'Inštalácia bola zrušená.', r && r.outcome !== 'accepted');
+    } catch (e) { panelMsg('Inštalácia sa nespustila. Skús cez menu ⋮ → Inštalovať aplikáciu.', true); }
+  });
+});
+
+/* ---------- aktualizácia ---------- */
+try { $('#ver').textContent = 'verzia ' + (window.MATIKA_VERSION || '?'); } catch (e) {}
+$('#btnUpdate').addEventListener('click', async function () {
+  this.disabled = true; this.textContent = 'Sťahujem novú verziu…';
+  try {
+    if ('serviceWorker' in navigator) { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.update().catch(() => {}))); }
+    if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.filter(k => k.startsWith('matika')).map(k => caches.delete(k))); }
+  } catch (e) {}
+  setTimeout(() => location.replace(location.pathname + '?v=' + Date.now() + location.hash), 300);
+});
+
+/* ---------- PWA ---------- */
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} });
+}
+})();
+</script>
+</body>
+</html>
